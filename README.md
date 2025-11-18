@@ -1,34 +1,22 @@
 # 🌍 Smart Air Quality Monitoring System
 
-A complete, production-ready web application for real-time air quality monitoring with advanced features including monetization, health recommendations, and comprehensive reporting capabilities.
+A complete, production-ready web application that simulates air-quality sensor data using satellite sources and displays it on a real-time, public-friendly dashboard.
 
 ## 🎯 System Overview
 
 Smart AI-based air quality monitoring system that:
-- **Monitors** real-time air quality with interactive maps and visualizations
-- **Analyzes** PM2.5, CO₂, temperature, and humidity data
-- **Generates** professional PDF/CSV reports for download
-- **Recommends** health advice based on current air quality levels
-- **Displays** smart product recommendations (air purifiers, masks, plants)
-- **Includes** monetization features with affiliate products and ads
-- **Provides** dark mode support and mobile-responsive design
-
-### 🆕 New Features (v1.1.0)
-- ✨ **PDF/CSV Report Downloads** - Generate comprehensive air quality reports
-- 💰 **Affiliate Product Recommendations** - 17 smart products with real images and prices
-- 🏥 **Health Recommendations** - Real-time health guidance based on AQI levels
-- 📺 **Context-Aware Ads Panel** - Rotating advertisements with analytics
-- 🗺️ **Enhanced Map Popups** - Detailed health advice on map markers
-- 🌙 **Full Dark Mode** - Beautiful dark theme throughout
+- **Simulates** air quality sensor data using satellite-based sources (CO₂, PM2.5, Temperature, Humidity)
+- **Transmits** live environmental readings to a Firebase Realtime Database
+- **Processes** and analyzes the data automatically using cloud services
+- **Displays** real-time air quality information through an interactive web dashboard
+- **Generates** alerts/notifications when pollution levels cross unsafe thresholds
 
 ### Technologies Stack
-- **Frontend**: HTML5/CSS3/JavaScript (Vanilla - No frameworks)
-- **Backend**: FastAPI (Python 3.11+)
-- **Maps**: Leaflet.js (OpenStreetMap) - No API key required
-- **Charts**: Chart.js for data visualization
-- **Reports**: ReportLab for PDF generation
-- **Database**: Firebase Realtime Database (Optional)
-- **Deployment**: Vercel, Netlify, GitHub Pages, Railway
+- **Data Sources**: Sentinel-5P, MODIS, VIIRS (simulated)
+- **Backend**: FastAPI (Python) with AI-based data generation
+- **Database**: Firebase Realtime Database
+- **Frontend**: HTML/CSS/JavaScript + Chart.js + Google Maps API
+- **Deployment**: Docker, Render/Railway (backend), Firebase Hosting (frontend)
 
 ## 📁 Project Structure
 
@@ -36,155 +24,205 @@ Smart AI-based air quality monitoring system that:
 air-quality-monitor/
 ├── backend/
 │   ├── app/
+│   │   ├── __init__.py
 │   │   ├── main.py                 # FastAPI application
-│   │   ├── routes/
-│   │   │   ├── __init__.py
-│   │   │   └── reports.py          # PDF/CSV report generation
 │   │   ├── satellite_simulator.py  # AI-based data generation
 │   │   ├── aqi_calculator.py       # AQI calculation logic
-│   │   └── firebase_service.py     # Firebase integration
-│   ├── requirements.txt             # Includes reportlab
-│   └── venv/
+│   │   ├── firebase_service.py     # Firebase integration
+│   │   ├── config.py               # Configuration management
+│   │   └── models.py               # Data models
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── .env.example
 ├── frontend/
-│   ├── index.html                   # Main dashboard
+│   ├── index.html                  # Main dashboard
 │   ├── css/
-│   │   └── styles.css              # Complete styling with dark mode
+│   │   └── styles.css              # Styling
 │   ├── js/
 │   │   ├── app.js                  # Main application logic
 │   │   ├── charts.js               # Chart.js configuration
-│   │   ├── maps-fallback.js        # Leaflet maps (OpenStreetMap)
-│   │   ├── features.js             # Location search & features
+│   │   ├── maps.js                 # Google Maps integration
 │   │   ├── alerts.js               # Alert system
-│   │   ├── monetization.js         # Products & ads (NEW)
-│   │   ├── health-recommendations.js  # Health guidance (NEW)
 │   │   └── firebase-config.js      # Firebase configuration
 │   └── assets/
+│       └── alert-sound.mp3         # Alert notification sound
+├── firebase/
+│   ├── firebase.json               # Firebase hosting config
+│   ├── .firebaserc
+│   └── database.rules.json         # Security rules
 ├── docs/
-│   ├── DEPLOYMENT_GUIDE.md         # Complete deployment guide
-│   ├── DEPLOY_NOW.md               # Quick deploy instructions
-│   ├── NEW_FEATURES_DOCUMENTATION.md
-│   ├── QUICK_START_NEW_FEATURES.md
-│   ├── VISUAL_FEATURE_GUIDE.md
-│   └── WHATS_NEW.md
-├── vercel.json                      # Vercel deployment config
-├── netlify.toml                     # Netlify deployment config
+│   ├── DEPLOYMENT.md               # Deployment guide
+│   ├── FLOWCHART.md                # System flowchart
+│   └── CUSTOMIZATION.md            # Customization guide
+├── docker-compose.yml
 └── README.md
 ```
 
 ## 🚀 Quick Start (Local Development)
 
 ### Prerequisites
-- Python 3.11+
-- A web browser (Chrome, Firefox, Edge recommended)
-- Git (for deployment)
+- Python 3.9+
+- Node.js 16+ (for Firebase CLI)
+- Firebase account
+- Google Maps API key
 
-### 1. Setup Backend
+### 1. Clone and Setup Backend
 
 ```powershell
 cd backend
+cp .env.example .env
+# Edit .env and add your Firebase credentials
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. Run Backend
+### 2. Configure Environment Variables
+
+Edit `backend/.env`:
+```env
+FIREBASE_DATABASE_URL=https://your-project.firebaseio.com
+FIREBASE_CREDENTIALS_PATH=./serviceAccountKey.json
+GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY
+PM25_THRESHOLD_GOOD=12.0
+PM25_THRESHOLD_MODERATE=35.4
+PM25_THRESHOLD_UNHEALTHY_SENSITIVE=55.4
+PM25_THRESHOLD_UNHEALTHY=150.4
+CO2_THRESHOLD_ELEVATED=450
+CO2_THRESHOLD_HIGH=1000
+```
+
+### 3. Run Backend
 
 ```powershell
 cd backend
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Backend API will be available at: `http://localhost:8000`
+Backend will be available at: `http://localhost:8000`
 
-### 3. Run Frontend
+### 4. Configure Frontend
 
-Open `frontend/index.html` in your browser, or use a local server:
-
-```powershell
-# Option 1: Using Python
-cd frontend
-python -m http.server 5500
-
-# Option 2: Using VS Code Live Server
-# Right-click index.html → Open with Live Server
+Edit `frontend/js/firebase-config.js` with your Firebase config:
+```javascript
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "your-app.firebaseapp.com",
+  databaseURL: "https://your-app.firebaseio.com",
+  projectId: "your-project-id",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "your-app-id"
+};
 ```
 
-Frontend will be available at: `http://localhost:5500`
+Edit `frontend/js/maps.js` and add your Google Maps API key.
 
-### 4. Test the Application
+### 5. Serve Frontend
 
-1. ✅ Open `http://localhost:5500` in your browser
-2. ✅ You'll see the AQI dashboard with demo data
-3. ✅ Try searching for a location (e.g., "New Delhi")
-4. ✅ Toggle dark mode with the moon/sun icon
-5. ✅ Click the download button to test PDF/CSV reports
-6. ✅ Scroll down to see product recommendations and health advice
+```powershell
+cd frontend
+# Option 1: Using Python
+python -m http.server 3000
 
-**No API keys or Firebase configuration needed for demo mode!**
+# Option 2: Using Node.js
+npx serve -p 3000
+```
 
-## 🌐 Deploy to Production
+Frontend will be available at: `http://localhost:3000`
 
-### ⚡ Quickest Method: Netlify Drop (1 minute)
+## 🐳 Docker Deployment
 
-1. Visit **https://app.netlify.com/drop**
-2. Drag the `frontend` folder into the browser
-3. Done! Your site is live instantly
+### Run with Docker Compose
 
-### 🚀 Recommended: Vercel (3 minutes)
+```powershell
+docker-compose up --build
+```
 
-1. Visit **https://vercel.com**
-2. Import your GitHub repository
-3. Set Root Directory to `frontend`
-4. Deploy!
+This starts:
+- Backend API on port 8000
+- Frontend on port 3000
 
-**Live at:** `https://air-quality-monitor.vercel.app`
+## ☁️ Cloud Deployment
 
-### 💻 Alternative: GitHub Pages (5 minutes)
+### Deploy Backend (Render/Railway)
 
-1. Push your code to GitHub (already done!)
-2. Go to repository Settings → Pages
-3. Source: `main` branch → `/` root
-4. Save and wait 2-3 minutes
+1. Create a new Web Service
+2. Connect your repository
+3. Set build command: `pip install -r requirements.txt`
+4. Set start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Add environment variables from `.env.example`
+6. Deploy!
 
-**Live at:** `https://lohithcoders.github.io/air-quality-monitor/frontend/`
+### Deploy Frontend (Firebase Hosting)
 
-**See `DEPLOYMENT_GUIDE.md` for detailed instructions!**
+```powershell
+cd frontend
+npm install -g firebase-tools
+firebase login
+firebase init hosting
+# Select your project, set public directory to "." (current directory)
+firebase deploy --only hosting
+```
+
+Your app will be live at: `https://your-project.firebaseapp.com`
 
 ## 📊 Features
 
-### ✅ Core Features
-- **Real-time AQI Monitoring** - Live air quality data with color-coded indicators
-- **Interactive Maps** - Leaflet.js maps with pollution markers and heatmaps
-- **Historical Charts** - Last 24 hours of PM2.5, CO₂, temperature, humidity data
-- **Location Search** - Search any city worldwide with geocoding
-- **Alert System** - Notifications when pollution exceeds safe levels
-- **Dark Mode** - Full dark theme support with smooth transitions
-- **Mobile Responsive** - Works perfectly on all devices
+### ✅ Live Reading Cards
+- Real-time CO₂, PM2.5, Temperature, Humidity
+- Color-coded status (Good/Moderate/Unhealthy)
+- Plain-language health advice
+- Accessible, colorblind-safe design
 
-### 🆕 New Monetization Features
-- **PDF/CSV Report Downloads** - Generate comprehensive air quality reports
-- **Affiliate Product Recommendations** - 17 smart products (purifiers, masks, plants, monitors)
-  - Dynamic filtering based on current AQI
-  - Real product images from Amazon
-  - Actual prices displayed
-  - Direct Amazon links
-- **Context-Aware Ads** - Rotating ad panel with click tracking
-- **Health Recommendations** - Real-time health guidance with 6 AQI levels:
-  - Good (0-50)
-  - Moderate (51-100)
-  - Unhealthy for Sensitive Groups (101-150)
-  - Unhealthy (151-200)
-  - Very Unhealthy (201-300)
-  - Hazardous (301+)
+### ✅ Interactive Charts
+- Line charts for each parameter (last 1 hour)
+- AQI gauge with color bands
+- Hover tooltips with plain-language descriptions
+- Mobile-responsive, large fonts
 
-### 🗺️ Map Features
-- **No API Key Required** - Uses OpenStreetMap (Leaflet.js)
-- **Rich Popups** - Click markers for detailed AQI, PM2.5, CO₂ data
-- **Health Advice** - Context-aware recommendations in map popups
-- **Circle Zones** - Visual pollution radius indicators
-- **Multiple Markers** - Shows variation across different areas
+### ✅ Real-Time Map
+- Google Maps with AQI heatmap overlay
+- Clickable markers with sensor readings
+- Time-slider animation (last 1 hour)
+- Toggle between PM2.5, CO₂, and AQI layers
 
-## 🧪 Testing & API
+### ✅ Smart Alerts
+- Threshold-based notifications
+- Browser push notifications
+- Optional sound alerts
+- Alert history panel
+- Persistent logs in Firebase
+
+## 🔧 Customization
+
+### Modify Thresholds
+
+Edit `backend/.env` or `backend/app/config.py`:
+
+```python
+PM25_THRESHOLDS = {
+    'good': 12.0,
+    'moderate': 35.4,
+    'unhealthy_sensitive': 55.4,
+    'unhealthy': 150.4
+}
+```
+
+### Add Real Satellite Data
+
+Replace stub functions in `backend/app/satellite_simulator.py`:
+
+```python
+# TODO: Replace with real satellite ingestion
+def fetch_sentinel5p_data(lat, lon):
+    # Implement real Sentinel-5P API call
+    pass
+```
+
+See `docs/CUSTOMIZATION.md` for detailed instructions.
+
+## 🧪 Testing & Validation
 
 ### Test Backend API
 
@@ -192,165 +230,68 @@ Frontend will be available at: `http://localhost:5500`
 # Health check
 curl http://localhost:8000/health
 
-# Download PDF report
-curl "http://localhost:8000/download/report?type=pdf" -o report.pdf
+# Get latest reading
+curl "http://localhost:8000/latest?lat=17.385&lon=78.486"
 
-# Download CSV report
-curl "http://localhost:8000/download/report?type=csv" -o report.csv
+# Trigger simulation
+curl -X POST http://localhost:8000/simulate
 ```
 
-### Interactive API Documentation
+### Test Frontend Real-Time Updates
 
-Visit `http://localhost:8000/docs` for Swagger UI with all endpoints.
+1. Open dashboard in browser
+2. Watch cards update every few seconds
+3. Check chart animations
+4. Verify map heatmap updates
+
+### Test Alerts
+
+1. Manually set high PM2.5 value in Firebase
+2. Verify alert banner appears
+3. Check browser notification
+4. Confirm alert logged in Firebase
+
+## 📈 API Documentation
+
+Once backend is running, visit: `http://localhost:8000/docs` for interactive API documentation.
 
 ### Key Endpoints
 
-- `GET /download/report?type=pdf|csv` - Generate air quality reports
+- `GET /latest?lat={lat}&lon={lon}` - Latest air quality estimate
+- `GET /history?lat={lat}&lon={lon}&from={timestamp}&to={timestamp}` - Historical data
+- `POST /simulate` - Trigger simulation step
 - `GET /health` - Service health status
-- API documentation at `/docs`
-
-### Test Frontend Features
-
-1. **AQI Dashboard** - Real-time gauge with color indicators
-2. **Location Search** - Try "Tokyo", "New Delhi", "London"
-3. **Map Interaction** - Click markers for detailed popups
-4. **Download Reports** - Click 📄 button, choose PDF or CSV
-5. **Product Recommendations** - Scroll to see smart suggestions
-6. **Health Advice** - Updates automatically with AQI changes
-7. **Dark Mode** - Toggle with moon/sun icon
-8. **Ads Panel** - Bottom-right corner, rotates every 10 seconds
-
-## 🔧 Customization
-
-### Add Your Own Products
-
-Edit `frontend/js/monetization.js`:
-
-```javascript
-{
-    id: 'my-product',
-    name: 'Your Product Name',
-    image: 'https://your-image-url.jpg',
-    link: 'https://your-affiliate-link.com',
-    category: 'purifier', // or 'mask', 'plant', 'monitor'
-    minAQI: 100,
-    price: '$99.99',
-    description: 'Your product description'
-}
-```
-
-### Customize Ads
-
-Edit `frontend/js/monetization.js`:
-
-```javascript
-{
-    id: 'ad1',
-    title: 'Your Ad Title',
-    description: 'Your ad description',
-    link: 'https://your-landing-page.com',
-    backgroundColor: '#YOUR_COLOR'
-}
-```
-
-### Modify Health Recommendations
-
-Edit `frontend/js/health-recommendations.js` to customize advice for each AQI level.
-
-**See `FIREBASE_MONETIZATION_SETUP.md` for Firebase integration!**
-
-## 📚 Documentation
-
-- **DEPLOY_NOW.md** - Quick deployment guide
-- **DEPLOYMENT_GUIDE.md** - Complete deployment instructions  
-- **NEW_FEATURES_DOCUMENTATION.md** - Detailed feature documentation
-- **QUICK_START_NEW_FEATURES.md** - 5-minute quick start
-- **VISUAL_FEATURE_GUIDE.md** - Visual layout and design guide
-- **WHATS_NEW.md** - Version 1.1.0 changelog
-- **FIREBASE_MONETIZATION_SETUP.md** - Firebase database structure
 
 ## 🎨 Design Philosophy
 
-- **User-Friendly** - No technical jargon, clear health advice
-- **Accessible** - WCAG 2.1 compliant, colorblind-safe colors
-- **Fast** - Optimized for quick loading (<2 seconds)
-- **Modern** - Clean UI with glassmorphism effects
-- **Responsive** - Mobile-first design, works on all screen sizes
-- **No Setup Required** - Works in demo mode without any configuration
+- **Public-Friendly**: All text written for non-technical users
+- **Accessible**: WCAG 2.1 AA compliant, colorblind-safe palette
+- **Real-Time**: Sub-2-second update latency via Firebase listeners
+- **Transparent**: Clear disclaimers about satellite-derived estimates
+- **Extensible**: Modular architecture for adding real sensors later
 
 ## ⚠️ Important Notes
 
-**Demo Mode**: The application works fully in demo mode without any API keys or Firebase configuration. All features are functional with simulated data.
-
-**Data Source**: Air quality data is simulated for demonstration purposes. For production use, integrate real sensor data or satellite APIs.
-
-**Affiliate Links**: Update product links in `monetization.js` with your actual affiliate IDs to earn commissions.
+**Data Disclaimer**: Estimates are satellite-derived. They are intended for awareness and educational use only. For critical decisions, use local government data.
 
 **Privacy**: No personal data collected. Location data used only for air quality estimation.
 
 ## 🤝 Contributing
 
-Contributions welcome! Areas for improvement:
-- Integration with real air quality sensors
-- More product categories and ads
-- Additional chart types and visualizations
-- Mobile app version
-- Advanced forecasting with ML
-- More pollutants (O₃, NO₂, SO₂)
+Contributions welcome! See extension notes in `docs/CUSTOMIZATION.md` for ideas:
+- Add real sensor integration
+- Build mobile app
+- Implement advanced ML forecasting
+- Add more pollutants (O₃, NO₂, SO₂)
 
 ## 📄 License
 
-MIT License - Free to use for personal and commercial projects
+MIT License - see LICENSE file for details
 
-## 📊 Project Stats
+## 🆘 Support
 
-- **Total Lines of Code**: ~10,000+
-- **New Features (v1.1.0)**: ~4,387 lines added
-- **Files Modified**: 21 files
-- **Product Catalog**: 17 affiliate products
-- **Performance**: 95+ Lighthouse score
-- **Load Time**: <2 seconds
-
-## 🆘 Troubleshooting
-
-**PDF Downloads Not Working?**
-```powershell
-pip install reportlab==4.0.7
-```
-
-**Map Not Showing?**
-- Check browser console for errors
-- Try refreshing the page
-- Search for a different location
-
-**Products Not Displaying?**
-- Verify `monetization.js` is loaded
-- Check Network tab for image loading issues
-
-## 🙏 Acknowledgments
-
-- OpenStreetMap for free maps
-- Chart.js for beautiful charts
-- ReportLab for PDF generation
-
----
-
-**Built by LohithCoders for Vasavi College Hackathon 2025** 🏆
-
-**Live Demo**: https://lohithcoders.github.io/air-quality-monitor/frontend/
-
-**Repository**: https://github.com/LohithCoders/air-quality-monitor
-
----
-
-## 🚀 Quick Links
-
-- [Deploy Now](./DEPLOY_NOW.md) - Quick deployment guide
-- [What's New](./WHATS_NEW.md) - Version 1.1.0 changelog
-- [Full Documentation](./NEW_FEATURES_DOCUMENTATION.md) - Complete feature docs
-- [Visual Guide](./VISUAL_FEATURE_GUIDE.md) - UI/UX guide
-
-**Star ⭐ this repo if you find it useful!**
+- Check `docs/` folder for detailed guides
+- Review inline code comments
 - Open an issue for bugs or questions
 
 ---
