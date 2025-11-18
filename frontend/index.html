@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time air quality monitoring dashboard with satellite-derived data">
+    <title>Air Quality Monitor - Real-Time Dashboard</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <!-- Leaflet CSS for maps (no API key needed!) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Alert Banner (hidden by default) -->
+    <div id="alertBanner" class="alert-banner hidden">
+        <div class="alert-content">
+            <span class="alert-icon">⚠️</span>
+            <span id="alertMessage" class="alert-message"></span>
+            <button id="closeAlert" class="alert-close" aria-label="Close alert">&times;</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🌍 Air Quality Monitor</h1>
+                <p class="subtitle">Real-time satellite-derived air quality data</p>
+            </div>
+            <div class="header-actions">
+                <button id="darkModeToggle" class="icon-button" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <span class="icon">🌙</span>
+                </button>
+                <button id="notifToggle" class="icon-button" aria-label="Toggle notifications" title="Toggle notifications">
+                    <span class="icon">🔕</span>
+                </button>
+                <button id="exportData" class="icon-button" aria-label="Export data to CSV" title="Export data">
+                    <span class="icon">📥</span>
+                </button>
+                <button id="soundToggle" class="icon-button" aria-label="Toggle sound alerts" title="Toggle sound">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button id="aboutButton" class="icon-button" aria-label="About this system" title="About">
+                    ℹ️
+                </button>
+            </div>
+        </header>
+
+        <!-- Live Reading Cards -->
+        <section class="readings-section">
+            <h2 class="section-title">Live Air Quality Readings</h2>
+            <div class="cards-grid">
+                <!-- PM2.5 Card -->
+                <div class="card" id="pm25Card">
+                    <div class="card-header">
+                        <h3>PM2.5</h3>
+                        <span class="card-icon">🌫️</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="reading-value">
+                            <span id="pm25Value" class="value">--</span>
+                            <span class="unit">µg/m³</span>
+                        </div>
+                        <div id="pm25Status" class="status-badge">Loading...</div>
+                        <p id="pm25Advice" class="advice-text">Waiting for data...</p>
+                    </div>
+                    <div class="card-footer">
+                        <span id="pm25Updated" class="last-updated">Last updated: --</span>
+                    </div>
+                </div>
+
+                <!-- CO2 Card -->
+                <div class="card" id="co2Card">
+                    <div class="card-header">
+                        <h3>CO₂</h3>
+                        <span class="card-icon">💨</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="reading-value">
+                            <span id="co2Value" class="value">--</span>
+                            <span class="unit">ppm</span>
+                        </div>
+                        <div id="co2Status" class="status-badge">Loading...</div>
+                        <p id="co2Advice" class="advice-text">Waiting for data...</p>
+                    </div>
+                    <div class="card-footer">
+                        <span id="co2Updated" class="last-updated">Last updated: --</span>
+                    </div>
+                </div>
+
+                <!-- Temperature Card -->
+                <div class="card" id="tempCard">
+                    <div class="card-header">
+                        <h3>Temperature</h3>
+                        <span class="card-icon">🌡️</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="reading-value">
+                            <span id="tempValue" class="value">--</span>
+                            <span class="unit">°C</span>
+                        </div>
+                        <div id="tempStatus" class="status-badge">Loading...</div>
+                        <p id="tempAdvice" class="advice-text">Waiting for data...</p>
+                    </div>
+                    <div class="card-footer">
+                        <span id="tempUpdated" class="last-updated">Last updated: --</span>
+                    </div>
+                </div>
+
+                <!-- Humidity Card -->
+                <div class="card" id="humidityCard">
+                    <div class="card-header">
+                        <h3>Humidity</h3>
+                        <span class="card-icon">💧</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="reading-value">
+                            <span id="humidityValue" class="value">--</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div id="humidityStatus" class="status-badge">Loading...</div>
+                        <p id="humidityAdvice" class="advice-text">Waiting for data...</p>
+                    </div>
+                    <div class="card-footer">
+                        <span id="humidityUpdated" class="last-updated">Last updated: --</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AQI Gauge -->
+        <section class="aqi-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 class="section-title" style="margin: 0;">Air Quality Index</h2>
+                <div id="aqiLocation" class="aqi-location">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 6px;">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span id="aqiLocationText">Loading location...</span>
+                </div>
+            </div>
+            <div class="aqi-container">
+                <div class="aqi-gauge-wrapper">
+                    <canvas id="aqiGauge"></canvas>
+                </div>
+                <div class="aqi-info">
+                    <div class="aqi-value-display">
+                        <span id="aqiValue" class="aqi-number">--</span>
+                        <span id="aqiCategory" class="aqi-label">Loading...</span>
+                    </div>
+                    <p id="aqiAdvice" class="aqi-guidance">Waiting for air quality data...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <h2 class="section-title">Trends (Last Hour)</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>PM2.5 Levels</h3>
+                    <p class="chart-description">Particle pollution from traffic, industry, and fires</p>
+                    <canvas id="pm25Chart"></canvas>
+                    <div class="chart-history" id="pm25History" aria-label="Recent PM2.5 readings"></div>
+                </div>
+                <div class="chart-container">
+                    <h3>CO₂ Concentration</h3>
+                    <p class="chart-description">Indoor air quality and ventilation indicator</p>
+                    <canvas id="co2Chart"></canvas>
+                    <div class="chart-history" id="co2History" aria-label="Recent CO₂ readings"></div>
+                </div>
+                <div class="chart-container">
+                    <h3>Temperature</h3>
+                    <p class="chart-description">Ambient temperature affects air quality perception</p>
+                    <canvas id="tempChart"></canvas>
+                    <div class="chart-history" id="tempHistory" aria-label="Recent temperature readings"></div>
+                </div>
+                <div class="chart-container">
+                    <h3>Humidity</h3>
+                    <p class="chart-description">Moisture levels influence comfort and health</p>
+                    <canvas id="humidityChart"></canvas>
+                    <div class="chart-history" id="humidityHistory" aria-label="Recent humidity readings"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="map-section">
+            <h2 class="section-title">Real-Time Air Quality Map</h2>
+            
+            <!-- Location Search -->
+            <div class="location-search">
+                <input type="text" id="locationSearch" class="search-input" placeholder="Search location (e.g., Mumbai, Tokyo, New York)..." />
+                <button id="searchLocation" class="search-button">🔍 Search</button>
+            </div>
+            
+            <div class="map-controls">
+                <div class="control-group">
+                    <label for="mapLayer">Overlay:</label>
+                    <select id="mapLayer" class="map-select">
+                        <option value="pm25">PM2.5</option>
+                        <option value="co2">CO₂</option>
+                        <option value="aqi">AQI</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <button id="playTimeline" class="control-button">▶️ Play Timeline</button>
+                    <input type="range" id="timeSlider" class="time-slider" min="0" max="60" value="60" step="1">
+                    <span id="timeLabel" class="time-label">Now</span>
+                </div>
+            </div>
+            <div id="map" class="map-container"></div>
+            <div class="map-legend" id="mapLegend">
+                <h4>Air Quality Scale</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #00E400;"></span>
+                        <span>Good (0-50)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #FFFF00;"></span>
+                        <span>Moderate (51-100)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #FF7E00;"></span>
+                        <span>Unhealthy for Sensitive (101-150)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #FF0000;"></span>
+                        <span>Unhealthy (151-200)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #8F3F97;"></span>
+                        <span>Very Unhealthy (201-300)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #7E0023;"></span>
+                        <span>Hazardous (301+)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts Panel -->
+        <section class="alerts-section">
+            <h2 class="section-title">Recent Alerts</h2>
+            <div id="alertsPanel" class="alerts-panel">
+                <p class="no-alerts">No recent alerts. Air quality is within normal ranges.</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="disclaimer">
+                <strong>Important:</strong> Estimates are satellite-derived. They are intended for awareness and educational use only. 
+                For critical decisions, use local government data.
+            </p>
+            <p class="credits">
+                Data sources: Sentinel-5P, MODIS, VIIRS (simulated) | 
+                Made with ❤️ for public health awareness
+            </p>
+        </footer>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="modal-close" id="closeModal">&times;</span>
+            <h2>About This Data</h2>
+            <div class="modal-body">
+                <h3>🛰️ How It Works</h3>
+                <p>
+                    This system monitors air quality using <strong>satellite-derived estimates</strong> rather than physical sensors. 
+                    Data is synthesized from multiple satellite sources:
+                </p>
+                <ul>
+                    <li><strong>Sentinel-5P:</strong> Monitors atmospheric gases (CO₂, NO₂, aerosols)</li>
+                    <li><strong>MODIS:</strong> Provides aerosol optical depth and temperature</li>
+                    <li><strong>VIIRS:</strong> Detects fires and atmospheric conditions</li>
+                </ul>
+                
+                <h3>⚙️ Data Processing</h3>
+                <p>
+                    Raw satellite data undergoes smoothing, quality control, and bias correction. 
+                    An AI-based model generates realistic variations with:
+                </p>
+                <ul>
+                    <li>Diurnal (daily) patterns reflecting traffic and activity</li>
+                    <li>Spatial variations between urban and rural areas</li>
+                    <li>Meteorological influences on dispersion</li>
+                    <li>Multi-source data fusion for improved accuracy</li>
+                </ul>
+                
+                <h3>📊 Uncertainty & Limitations</h3>
+                <p>
+                    Satellite estimates have <strong>higher uncertainty</strong> than ground sensors, especially in:
+                </p>
+                <ul>
+                    <li>Rural or remote areas (fewer calibration points)</li>
+                    <li>Cloudy conditions (limits optical measurements)</li>
+                    <li>Complex terrain (mountains, valleys)</li>
+                </ul>
+                <p>Typical uncertainty: ±15-20%</p>
+                
+                <h3>✅ Intended Use</h3>
+                <p>
+                    This system is designed for:
+                </p>
+                <ul>
+                    <li>Public awareness and education</li>
+                    <li>General trend monitoring</li>
+                    <li>Low-cost community monitoring</li>
+                    <li>Research and development</li>
+                </ul>
+                <p><strong>Not recommended for:</strong> Medical decisions, compliance monitoring, or critical infrastructure</p>
+                
+                <h3>🔮 Future Enhancements</h3>
+                <p>This system can be extended with:</p>
+                <ul>
+                    <li>Real ground-based sensors (PurpleAir, etc.)</li>
+                    <li>Machine learning forecasting</li>
+                    <li>Mobile app with push notifications</li>
+                    <li>Additional pollutants (O₃, NO₂, SO₂)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/maps-fallback.js"></script>
+    <script src="js/features.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

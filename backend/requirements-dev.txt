@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+firebase-admin
+numpy
+scipy
+pandas
+python-dateutil
+httpx
+aiohttp
+python-multipart
+python-json-logger
+python-dotenv
+pytest
+flake8
+mypy

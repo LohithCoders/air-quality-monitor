@@ -1,0 +1,59 @@
+# Ignore Python cache and virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+backend/venv/
+
+# Ignore environment variables and secrets
+.env
+backend/.env
+*.env.local
+serviceAccountKey.json
+backend/serviceAccountKey.json
+
+# Ignore IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Ignore logs
+*.log
+logs/
+backend/logs/
+
+# Ignore build and distribution
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Ignore test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Ignore Node modules (if any)
+node_modules/
+package-lock.json
+
+# Ignore Firebase cache
+.firebase/
+firebase-debug.log
+.firebaserc
+
+# Ignore OS files
+Thumbs.db
+desktop.ini
+
+# Ignore temporary files
+*.tmp
+*.temp
+.cache/

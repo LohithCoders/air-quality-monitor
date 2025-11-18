@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": false,
+    
+    "readings": {
+      ".read": true,
+      ".write": "auth != null",
+      ".indexOn": ["timestamp", "latitude", "longitude"],
+      "$readingId": {
+        ".validate": "newData.hasChildren(['timestamp', 'latitude', 'longitude', 'pm2_5', 'co2', 'temperature', 'humidity', 'aqi'])"
+      }
+    },
+    
+    "latest": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.hasChildren(['timestamp', 'pm2_5', 'aqi'])"
+    },
+    
+    "alerts": {
+      ".read": true,
+      ".write": "auth != null",
+      ".indexOn": ["timestamp", "severity"],
+      "$alertId": {
+        ".validate": "newData.hasChildren(['timestamp', 'parameter', 'value', 'severity', 'message'])"
+      }
+    },
+    
+    "active_alerts": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    
+    "metadata": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}

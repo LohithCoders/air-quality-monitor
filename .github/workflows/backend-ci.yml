@@ -1,0 +1,92 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint (flake8)
+        working-directory: backend
+        run: |
+          flake8 app tests || exit 1
+
+      - name: Type check (mypy)
+        working-directory: backend
+        run: |
+          mypy app || exit 1
+
+      - name: Run tests
+        working-directory: backend
+        run: |
+          pytest -q
+      - name: Smoke script
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from app.main import app
+          client = TestClient(app)
+          for path in ['/health','/latest','/aqi/calculate?pm25=10']:
+              r = client.get(path)
+              assert r.status_code == 200, f"Failed {path}: {r.status_code}"
+          print('Smoke OK')
+          PY
+
+  export-hourly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install runtime deps
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi pydantic pydantic-settings numpy
+      - name: Generate simulated snapshot
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          from app.satellite_simulator import simulator
+          import json, datetime
+          reading = simulator.generate_reading()
+          reading['generated_at'] = datetime.datetime.utcnow().isoformat() + 'Z'
+          with open('snapshot.json','w') as f:
+              json.dump(reading,f,indent=2)
+          PY
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: latest-snapshot
+          path: backend/snapshot.json

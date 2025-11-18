@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Backend API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: airquality-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - FIREBASE_DATABASE_URL=${FIREBASE_DATABASE_URL}
+      - FIREBASE_CREDENTIALS_PATH=/app/credentials/serviceAccountKey.json
+      - SIMULATION_INTERVAL_SECONDS=5
+      - ENABLE_SATELLITE_SIMULATION=true
+      - DEBUG=true
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./backend:/app
+      - ./backend/serviceAccountKey.json:/app/credentials/serviceAccountKey.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Frontend Service (simple HTTP server)
+  frontend:
+    image: python:3.11-slim
+    container_name: airquality-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+    working_dir: /app
+    command: python -m http.server 3000
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+networks:
+  default:
+    name: airquality-network
