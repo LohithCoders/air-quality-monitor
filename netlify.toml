@@ -1,0 +1,12 @@
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[build]
+  publish = "frontend"
+  command = "echo 'No build needed'"
+
+[functions]
+  directory = "backend"
+  node_bundler = "none"

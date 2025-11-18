@@ -25,6 +25,9 @@ from .satellite_simulator import simulator
 from .aqi_calculator import AQICalculator
 from .firebase_service import firebase_service
 
+# Import report routes
+from .routes import reports
+
 # Configure logging
 logging.basicConfig(
     level=getattr(logging, settings.log_level),
@@ -114,6 +117,9 @@ async def run_continuous_simulation():
             # Store in Firebase
             firebase_service.store_reading(full_reading)
             
+            # Update reports cache
+            reports.update_recent_readings(full_reading)
+            
             # Check if alert should be triggered
             should_alert, param, severity, value, threshold = AQICalculator.should_trigger_alert(
                 reading['pm25'], 
@@ -145,6 +151,11 @@ async def run_continuous_simulation():
         except Exception as e:
             logger.error(f"Error in simulation loop: {e}")
             await asyncio.sleep(5)  # Wait before retrying
+
+
+# ===== INCLUDE REPORT ROUTES =====
+# Include the report download router
+app.include_router(reports.router)
 
 
 @app.get("/", tags=["General"])

@@ -21,6 +21,22 @@ function initializeApp() {
     
     // Load initial data
     loadInitialData();
+    
+    // ===== INITIALIZE NEW FEATURES =====
+    // Initialize health recommendations
+    if (typeof initializeHealthRecommendations === 'function') {
+        initializeHealthRecommendations();
+    }
+    
+    // Initialize affiliate recommendations
+    if (typeof initializeAffiliateRecommendations === 'function') {
+        initializeAffiliateRecommendations();
+    }
+    
+    // Initialize ads panel
+    if (typeof initializeAdsPanel === 'function') {
+        initializeAdsPanel();
+    }
 
     // Seed last-hour sample trends in demo mode (no Firebase)
     if (!window.firebaseDB) {
@@ -96,6 +112,22 @@ function handleNewReading(reading) {
     // Feed map with the latest reading to enrich heatmap
     if (typeof updateMapWithReading === 'function') {
         updateMapWithReading(reading);
+    }
+    
+    // ===== UPDATE NEW FEATURES =====
+    // Update health recommendations
+    if (typeof updateHealthRecommendations === 'function') {
+        updateHealthRecommendations(reading.aqi, reading.aqi_category);
+    }
+    
+    // Update affiliate recommendations based on AQI
+    if (typeof updateAQIForRecommendations === 'function') {
+        updateAQIForRecommendations(reading.aqi);
+    }
+    
+    // Show health tip if needed
+    if (typeof showHealthTip === 'function') {
+        showHealthTip(reading.aqi);
     }
     
     // Check for alerts
@@ -333,6 +365,17 @@ function updateConnectionStatus(connected) {
  * Setup UI event handlers
  */
 function setupEventHandlers() {
+    // ===== DOWNLOAD REPORT BUTTON (NEW FEATURE) =====
+    const downloadReportBtn = document.getElementById('downloadReportBtn');
+    if (downloadReportBtn) {
+        downloadReportBtn.addEventListener('click', () => {
+            const modal = document.getElementById('downloadModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        });
+    }
+    
     // About button
     const aboutBtn = document.getElementById('aboutButton');
     const aboutModal = document.getElementById('aboutModal');
@@ -586,6 +629,72 @@ function getHealthAdvice(aqi) {
     if (aqi <= 300) return 'Health alert! Everyone should avoid prolonged outdoor exertion. Stay indoors and keep windows closed.';
     return 'Health emergency! Everyone should avoid all outdoor activities. Stay indoors and use air purifiers.';
 }
+
+// ===== DOWNLOAD REPORT FUNCTIONS (NEW FEATURE) =====
+/**
+ * Close download modal
+ */
+function closeDownloadModal() {
+    const modal = document.getElementById('downloadModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+/**
+ * Download report in specified format
+ * @param {string} format - 'pdf' or 'csv'
+ */
+async function downloadReport(format) {
+    const API_BASE = 'http://localhost:8000';
+    
+    try {
+        // Show loading state
+        if (typeof showToast === 'function') {
+            showToast(`Generating ${format.toUpperCase()} report...`, 'info');
+        }
+        
+        // Call backend API
+        const response = await fetch(`${API_BASE}/download/report?type=${format}`);
+        
+        if (!response.ok) {
+            throw new Error(`Failed to generate report: ${response.statusText}`);
+        }
+        
+        // Get blob from response
+        const blob = await response.blob();
+        
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `air_quality_report_${new Date().toISOString().split('T')[0]}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        
+        // Cleanup
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        // Close modal
+        closeDownloadModal();
+        
+        // Show success message
+        if (typeof showToast === 'function') {
+            showToast(`${format.toUpperCase()} report downloaded successfully!`, 'success');
+        }
+        
+    } catch (error) {
+        console.error('Error downloading report:', error);
+        if (typeof showToast === 'function') {
+            showToast(`Failed to download report. Please try again.`, 'error');
+        }
+    }
+}
+
+// Export functions to window
+window.closeDownloadModal = closeDownloadModal;
+window.downloadReport = downloadReport;
 
 // Initialize app when DOM is ready
 if (document.readyState === 'loading') {

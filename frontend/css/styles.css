@@ -1833,3 +1833,393 @@ body.dark-mode .air-quality-label:hover {
 .leaflet-shadow-pane {
     z-index: 500 !important;
 }
+
+/* ===== HEALTH RECOMMENDATIONS (NEW FEATURE) ===== */
+.health-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.health-recommendations-box {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    border-left: 5px solid #52B788;
+    transition: all 0.3s ease;
+}
+
+.health-recommendations-box:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+.health-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.health-icon {
+    font-size: 36px;
+}
+
+.health-title {
+    margin: 0;
+    font-size: 24px;
+    color: var(--text-primary);
+}
+
+.health-main-advice {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.health-activities h4 {
+    margin: 15px 0 10px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+}
+
+.health-activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.health-activity-list li {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.health-activity-list li:last-child {
+    border-bottom: none;
+}
+
+.health-aqi-display {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(45, 106, 79, 0.1);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.health-aqi-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-right: 10px;
+}
+
+.health-aqi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2D6A4F;
+}
+
+/* Dark mode for health recommendations */
+body.dark-mode .health-recommendations-box {
+    background: rgba(30, 30, 46, 0.95);
+    border-left-color: #74C69D;
+}
+
+body.dark-mode .health-title,
+body.dark-mode .health-main-advice,
+body.dark-mode .health-activities h4,
+body.dark-mode .health-activity-list li {
+    color: #f0f0f0;
+}
+
+body.dark-mode .health-aqi-display {
+    background: rgba(45, 106, 79, 0.2);
+}
+
+body.dark-mode .health-aqi-value {
+    color: #74C69D;
+}
+
+/* ===== AFFILIATE PRODUCTS (NEW MONETIZATION FEATURE) ===== */
+.affiliate-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.section-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.affiliate-products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.affiliate-product-card {
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.affiliate-product-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-5px);
+}
+
+.product-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: #f5f5f5;
+    display: block;
+}
+
+.product-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+}
+
+.product-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FF6B35;
+    margin: 0 0 10px 0;
+}
+
+.product-description {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.product-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.product-link:hover {
+    background: #1f5a44;
+    transform: translateX(5px);
+}
+
+.no-products {
+    text-align: center;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Dark mode for affiliate products */
+body.dark-mode .affiliate-product-card {
+    background: rgba(30, 30, 46, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .product-name {
+    color: #f0f0f0;
+}
+
+body.dark-mode .product-price {
+    color: #FF8C5A;
+}
+
+body.dark-mode .product-description {
+    color: #d0d0d0;
+}
+
+/* ===== CONTEXT-AWARE ADS PANEL (NEW MONETIZATION FEATURE) ===== */
+.ads-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 320px;
+    z-index: 1000;
+    animation: slideInFromRight 0.5s ease;
+}
+
+@keyframes slideInFromRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.ad-content {
+    position: relative;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    color: white;
+}
+
+.ad-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.3s ease;
+}
+
+.ad-close:hover {
+    background: rgba(0, 0, 0, 0.5);
+    transform: scale(1.1);
+}
+
+.ad-title {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ad-description {
+    margin: 0 0 15px 0;
+    font-size: 14px;
+    opacity: 0.95;
+}
+
+.ad-button {
+    display: inline-block;
+    padding: 10px 24px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #1a1a1a;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.ad-button:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.ad-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.ad-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ad-dot.active {
+    background: white;
+    width: 20px;
+    border-radius: 4px;
+}
+
+.ad-dot:hover {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== DOWNLOAD REPORT MODAL (NEW FEATURE) ===== */
+.report-modal {
+    max-width: 500px;
+}
+
+.download-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.download-btn {
+    padding: 30px 20px;
+    border: 2px solid rgba(45, 106, 79, 0.3);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.download-btn:hover {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(45, 106, 79, 0.2);
+}
+
+.btn-icon {
+    font-size: 48px;
+}
+
+.btn-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.btn-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Dark mode for download modal */
+body.dark-mode .download-btn {
+    background: rgba(30, 30, 46, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .download-btn:hover {
+    background: rgba(40, 40, 56, 0.95);
+    border-color: #74C69D;
+}
+
+body.dark-mode .btn-text {
+    color: #f0f0f0;
+}
+
+body.dark-mode .btn-desc {
+    color: #d0d0d0;
+}
+
+.loading-text {
+    text-align: center;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 20px;
+}

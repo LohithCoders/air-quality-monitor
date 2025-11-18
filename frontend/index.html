@@ -38,6 +38,10 @@
                 <p class="subtitle">Real-time satellite-derived air quality data</p>
             </div>
             <div class="header-actions">
+                <!-- DOWNLOAD REPORT BUTTON (NEW FEATURE) -->
+                <button id="downloadReportBtn" class="icon-button" aria-label="Download Report" title="Download Report">
+                    <span class="icon">📄</span>
+                </button>
                 <button id="darkModeToggle" class="icon-button" aria-label="Toggle dark mode" title="Toggle dark mode">
                     <span class="icon">🌙</span>
                 </button>
@@ -161,6 +165,23 @@
                     </div>
                     <p id="aqiAdvice" class="aqi-guidance">Waiting for air quality data...</p>
                 </div>
+            </div>
+        </section>
+
+        <!-- HEALTH RECOMMENDATIONS (NEW FEATURE) -->
+        <section class="health-section">
+            <h2 class="section-title">Health Recommendations</h2>
+            <div id="healthRecommendations" class="health-recommendations-box">
+                <p class="loading-text">Loading health recommendations...</p>
+            </div>
+        </section>
+
+        <!-- AFFILIATE PRODUCTS (NEW MONETIZATION FEATURE) -->
+        <section class="affiliate-section">
+            <h2 class="section-title">💡 Recommended Products</h2>
+            <p class="section-subtitle">Based on current air quality conditions</p>
+            <div id="affiliateProducts" class="affiliate-products-grid">
+                <p class="loading-text">Loading recommendations...</p>
             </div>
         </section>
 
@@ -337,11 +358,39 @@
         </div>
     </div>
 
+    <!-- CONTEXT-AWARE ADS PANEL (NEW MONETIZATION FEATURE) -->
+    <div id="adsPanel" class="ads-panel">
+        <!-- Ads content will be dynamically loaded -->
+    </div>
+
+    <!-- DOWNLOAD REPORT MODAL (NEW FEATURE) -->
+    <div id="downloadModal" class="modal" style="display: none;">
+        <div class="modal-content report-modal">
+            <span class="modal-close" onclick="closeDownloadModal()">&times;</span>
+            <h2>📄 Download Air Quality Report</h2>
+            <p>Choose your preferred format:</p>
+            <div class="download-options">
+                <button onclick="downloadReport('pdf')" class="download-btn pdf-btn">
+                    <span class="btn-icon">📕</span>
+                    <span class="btn-text">PDF Report</span>
+                    <span class="btn-desc">Detailed report with charts</span>
+                </button>
+                <button onclick="downloadReport('csv')" class="download-btn csv-btn">
+                    <span class="btn-icon">📊</span>
+                    <span class="btn-text">CSV Data</span>
+                    <span class="btn-desc">Raw data for analysis</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript Files -->
     <script src="js/firebase-config.js"></script>
     <script src="js/charts.js"></script>
     <script src="js/maps-fallback.js"></script>
     <script src="js/features.js"></script>
+    <script src="js/health-recommendations.js"></script>
+    <script src="js/monetization.js"></script>
     <script src="js/alerts.js"></script>
     <script src="js/chatbot.js"></script>
     <script src="js/app.js"></script>

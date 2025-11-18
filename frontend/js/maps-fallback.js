@@ -299,6 +299,38 @@ function loadSampleData() {
 }
 
 /**
+ * Clear all markers and zones from the map
+ */
+function clearAllMarkers() {
+    if (typeof L !== 'undefined' && map) {
+        // Remove all markers
+        markers.forEach(marker => {
+            if (map.hasLayer(marker)) {
+                map.removeLayer(marker);
+            }
+        });
+        markers = [];
+        
+        // Remove all circle zones
+        circleZones.forEach(zone => {
+            if (map.hasLayer(zone)) {
+                map.removeLayer(zone);
+            }
+        });
+        circleZones = [];
+    } else if (typeof google !== 'undefined' && google.maps && markers.length > 0) {
+        // Remove Google Maps markers
+        markers.forEach(marker => {
+            if (marker.setMap) {
+                marker.setMap(null);
+            }
+        });
+        markers = [];
+    }
+    console.log('All markers cleared');
+}
+
+/**
  * Add marker to map with clean circular zone
  */
 function addMarker(location) {

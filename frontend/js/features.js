@@ -217,6 +217,11 @@ async function searchLocation(query) {
                 
                 showToast(`📍 ${location.display_name.split(',')[0]} - AQI: ${aqi}`, 'success');
                 
+                // Clear existing markers before adding new ones
+                if (typeof clearAllMarkers === 'function') {
+                    clearAllMarkers();
+                }
+                
                 // Add multiple markers around the location to show variation
                 if (typeof addMarker === 'function') {
                     // Main location marker
